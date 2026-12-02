@@ -21,6 +21,26 @@ console.log('\n--- lookup (SP, ¶10) ---\n' + c2.content[0].text.slice(0, 300));
 const c3 = await client.callTool({ name: 'lookup_by_citation', arguments: { citation: 'CEDAW/C/GC/30' } });
 console.log('\n--- lookup (doc only) ---\n' + c3.content[0].text.slice(0, 400));
 
+// Regressions (2 Dec 2026): the committee/year filters were sent under names
+// the API ignores, and decimal paragraph numbers of decisions did not parse.
+const jur = await client.callTool({ name: 'search_paragraphs', arguments: { query: '"best interests of the child"', scope: 'jur', committee: 'CRC', limit: 20 } });
+const jurBodies = new Set([...jur.content[0].text.matchAll(/\((\w+) · \d{4}\)/g)].map(m => m[1]));
+console.log('\n--- search_paragraphs (jur, committee CRC) ---\n' + jur.content[0].text.split('\n')[0] + `\nbodies in hits: ${[...jurBodies].join(', ')}`);
+if (jurBodies.size !== 1 || !jurBodies.has('CRC')) throw new Error('committee filter ignored');
+
+const yr = await client.callTool({ name: 'search_paragraphs', arguments: { query: '"best interests of the child"', scope: 'jur', committee: 'CRC', year: 2021, limit: 20 } });
+const years = new Set([...yr.content[0].text.matchAll(/\(\w+ · (\d{4})\)/g)].map(m => m[1]));
+console.log('\n--- search_paragraphs (jur, CRC, 2021) ---\n' + yr.content[0].text.split('\n')[0] + `\nyears in hits: ${[...years].join(', ')}`);
+if (years.size !== 1 || !years.has('2021')) throw new Error('year filter ignored');
+
+const dec = await client.callTool({ name: 'lookup_by_citation', arguments: { citation: 'CRC/C/86/D/51/2018 ¶12.4' } });
+console.log('\n--- lookup (decision, ¶12.4) ---\n' + dec.content[0].text.slice(0, 300));
+if (dec.isError || !dec.content[0].text.startsWith('CRC/C/86/D/51/2018 ¶12.4')) throw new Error('decimal paragraph not resolved');
+
+const op = await client.callTool({ name: 'lookup_by_citation', arguments: { citation: 'CRC/C/100/D/155/2021, para. OP1-18' } });
+console.log('\n--- lookup (individual opinion, OP1-18) ---\n' + op.content[0].text.slice(0, 200));
+if (op.isError) throw new Error('opinion paragraph not resolved');
+
 // --- UHRI recommendations corpus (second dataset) ---
 const f = await client.callTool({ name: 'list_uhri_facets', arguments: { kind: 'all' } });
 console.log('\n--- list_uhri_facets ---\n' + f.content[0].text.slice(0, 500));
