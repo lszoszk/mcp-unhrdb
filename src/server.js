@@ -96,9 +96,14 @@ function signatureToDocId(sig) {
 
 // Split "CRC/C/GC/25 ¶12" / "A/HRC/61/42 para 10" / "E/C.12/GC/27, para. 4"
 // into { signature, paraNumber }. paraNumber may be undefined.
-function parseCitation(raw) {
-  const text = raw.trim();
-  const m = text.match(/[¶§]\s*([0-9]+[a-z]?)\s*$|\b(?:para(?:graph)?\.?|paras?\.?)\s*([0-9]+[a-z]?)\s*$/i);
+// Paragraph numbers can be decimal in decisions ("CRC/C/86/D/51/2018 ¶12.4")
+// and carry a prefix in individual opinions and annexes ("¶OP1-18", "¶A1-3").
+const PARA_NO = '(?:(?:OP|A)\\d+-)?\\d+(?:\\.\\d+)*[a-z]?';
+const CITATION_RE = new RegExp(
+  `[¶§]\\s*(${PARA_NO})\\s*$|\\b(?:para(?:graph)?\\.?|paras?\\.?)\\s*(${PARA_NO})\\s*$`, 'i');
+export function parseCitation(raw) {
+  const text = raw.trim().replace(/[.,;:)\]]+$/, '');
+  const m = text.match(CITATION_RE);
   let paraNumber, signature;
   if (m) {
     paraNumber = (m[1] || m[2]).trim();
@@ -173,7 +178,12 @@ export function buildServer() {
       },
     },
     async ({ query, scope, committee, year, limit, page }) => {
-      const data = await apiGet('/search', { q: query, scope, committee, year, page });
+      // The API's filter names: `body` matches a treaty, committee or mandate
+      // (so "CRC" filters General Comments and decisions alike); the year is a
+      // range. It ignores `committee` and `year`, which the tool once sent.
+      const data = await apiGet('/search', {
+        q: query, scope, body: committee, year_from: year, year_to: year, page,
+      });
       const hits = (data.hits || []).slice(0, limit);
       const header =
         `${data.total} match${data.total === 1 ? '' : 'es'} for "${query}" (scope: ${scope})` +
