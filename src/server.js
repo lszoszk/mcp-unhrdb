@@ -34,6 +34,10 @@ const API_KEY = process.env.UNHRDB_API_KEY || '';
 const UHRI_API_BASE = (process.env.UHRI_API_BASE || 'https://150.254.115.204/uhri-api/api').replace(/\/$/, '');
 const UHRI_API_KEY = process.env.UHRI_API_KEY || '';
 const INSECURE_TLS = (process.env.UNHRDB_INSECURE_TLS ?? '0') === '1';
+// Cap on values per filter array (198 States, 70 bodies). With a max length,
+// zod rejects an oversized array at once instead of validating every element
+// (GHSA-mrhx-c7xc-m3w5: one issue object per bad element, unbounded).
+const MAX_FILTER_VALUES = 200;
 
 export const config = { API_BASE, API_KEY, UHRI_API_BASE, UHRI_API_KEY, INSECURE_TLS };
 
@@ -271,11 +275,11 @@ export function buildServer() {
         'Full-text + faceted search over the UHRI dataset — ~267,000 human-rights RECOMMENDATIONS and observations addressed to individual UN Member States by the Universal Periodic Review, Treaty Bodies and Special Procedures (2006–present). Returns each item verbatim with its UN document symbol, issuing body, country, year and annotation_id for citation. This is the State-directed recommendations corpus; for the text of General Comments, individual-communication jurisprudence, or Special Procedures thematic reports, use search_paragraphs instead — the two corpora are never combined. Call list_uhri_facets first for exact country names and body codes.',
       inputSchema: {
         query: z.string().optional().describe('Free-text terms matched against the recommendation text, e.g. "solitary confinement". Optional — omit to browse by filters alone.'),
-        countries: z.array(z.string()).optional().describe('Country names as used by the UN, e.g. ["Poland","France"]. Multiple values = OR. See list_uhri_facets.'),
-        bodies: z.array(z.string()).optional().describe('Issuing-body codes, e.g. ["CAT","CCPR","UPR","CEDAW"]. Multiple = OR. See list_uhri_facets.'),
-        themes: z.array(z.string()).optional().describe('Exact (long, human-readable) theme labels. Multiple = OR. Read valid labels off a first unfiltered result.'),
-        affected_persons: z.array(z.string()).optional().describe('Concerned/affected-group labels, e.g. ["Women & girls","Children"]. Multiple = OR.'),
-        sdgs: z.array(z.string()).optional().describe('Sustainable Development Goal labels or numbers. Multiple = OR.'),
+        countries: z.array(z.string()).max(MAX_FILTER_VALUES).optional().describe('Country names as used by the UN, e.g. ["Poland","France"]. Multiple values = OR. See list_uhri_facets.'),
+        bodies: z.array(z.string()).max(MAX_FILTER_VALUES).optional().describe('Issuing-body codes, e.g. ["CAT","CCPR","UPR","CEDAW"]. Multiple = OR. See list_uhri_facets.'),
+        themes: z.array(z.string()).max(MAX_FILTER_VALUES).optional().describe('Exact (long, human-readable) theme labels. Multiple = OR. Read valid labels off a first unfiltered result.'),
+        affected_persons: z.array(z.string()).max(MAX_FILTER_VALUES).optional().describe('Concerned/affected-group labels, e.g. ["Women & girls","Children"]. Multiple = OR.'),
+        sdgs: z.array(z.string()).max(MAX_FILTER_VALUES).optional().describe('Sustainable Development Goal labels or numbers. Multiple = OR.'),
         annotation_type: z.string().optional().describe('Item type, typically "Recommendations" or "Observations". Omit for all types.'),
         year_start: z.coerce.number().int().optional().describe('Earliest publication year, inclusive (e.g. 2015).'),
         year_end: z.coerce.number().int().optional().describe('Latest publication year, inclusive.'),
