@@ -1,7 +1,7 @@
 ---
 name: un-human-rights-research
 description: "Research UN human rights law via the UNHRDB connector: General Comments, treaty-body Views, Special Procedures and UPR recommendations, answered with verbatim, paragraph-cited UN text."
-license: PolyForm-Noncommercial-1.0.0
+license: Apache-2.0
 ---
 
 # Researching UN human rights law with UNHRDB

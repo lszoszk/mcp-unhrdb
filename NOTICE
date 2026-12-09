@@ -1,0 +1,12 @@
+mcp-unhrdb
+Copyright 2026 Łukasz Szoszkiewicz (Adam Mickiewicz University, Poznań)
+https://github.com/lszoszk/mcp-unhrdb
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Versions published before 9 December 2026 were licensed under the PolyForm
+Noncommercial License 1.0.0.
+
+The licence covers the code in this repository. The UNHRDB and UHRI source
+data the server queries are separate works and are not licensed by this
+project; consult their respective repositories and the original United Nations
+source terms.

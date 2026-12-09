@@ -1,7 +1,7 @@
 ---
 name: treaty-body-case-law
 description: "Find and analyse UN treaty-body decisions on individual complaints (Views) via UNHRDB: outcome from the operative paragraph, Committee vs parties, cited by case name, symbol and paragraph."
-license: PolyForm-Noncommercial-1.0.0
+license: Apache-2.0
 ---
 
 # Treaty-body case law with UNHRDB

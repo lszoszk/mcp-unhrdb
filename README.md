@@ -1,6 +1,6 @@
 # mcp-unhrdb
 
-[![MCP](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io) [![Node](https://img.shields.io/badge/Node-18%2B-brightgreen)](https://nodejs.org) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg)](LICENSE)
+[![MCP](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io) [![Node](https://img.shields.io/badge/Node-18%2B-brightgreen)](https://nodejs.org) [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 Model Context Protocol server for **two UN human-rights corpora**, exposed as
 five read-only tools over one connector:
@@ -241,9 +241,9 @@ receive the 405 the Streamable HTTP spec requires for `GET`/`DELETE`.
 
 ## License
 
-PolyForm Noncommercial 1.0.0. Research, education, non-profit, and personal
-use are permitted; commercial use requires a separate licence. See
-[`LICENSE`](LICENSE). The UNHRDB and UHRI corpora have separate terms.
+Code: [Apache License 2.0](LICENSE) (see also [`NOTICE`](NOTICE)). Versions
+published before 9 December 2026 were licensed under PolyForm Noncommercial
+1.0.0. The UNHRDB and UHRI corpora have separate terms.
 
 ## Citation
 

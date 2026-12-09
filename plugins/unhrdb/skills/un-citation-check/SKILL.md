@@ -1,7 +1,7 @@
 ---
 name: un-citation-check
 description: "Check UN human rights citations in a text against UNHRDB: confirms that each cited General Comment, treaty-body decision or Special Procedures paragraph exists and says what is claimed."
-license: PolyForm-Noncommercial-1.0.0
+license: Apache-2.0
 ---
 
 # Checking UN citations against UNHRDB
