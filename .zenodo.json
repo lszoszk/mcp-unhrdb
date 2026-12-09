@@ -2,7 +2,7 @@
   "title": "mcp-unhrdb: MCP server for UNHRDB and UHRI+",
   "upload_type": "software",
   "access_right": "open",
-  "license": "Apache-2.0",
+  "license": "apache-2.0",
   "description": "Model Context Protocol server exposing source-exact search and lookup tools for the UNHRDB paragraph corpus and UHRI recommendations corpus.",
   "creators": [
     {

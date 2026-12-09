@@ -248,6 +248,6 @@ published before 9 December 2026 were licensed under PolyForm Noncommercial
 ## Citation
 
 > Szoszkiewicz, Ł. (2026). *mcp-unhrdb: MCP server for UNHRDB and UHRI+*
-> (Version 0.3.1) [Computer software].
+> (Version 0.4.0) [Computer software].
 
 Machine-readable citation metadata is available in [`CITATION.cff`](CITATION.cff).

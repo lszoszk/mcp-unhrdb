@@ -1,6 +1,6 @@
 {
   "name": "mcp-unhrdb",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "MCP server for two UN human-rights corpora: paragraph-level search over Treaty Body General Comments, jurisprudence and Special Procedures reports, plus the UHRI dataset of ~267k recommendations addressed to States.",
   "type": "module",
   "bin": {
