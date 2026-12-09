@@ -1,6 +1,6 @@
 # mcp-unhrdb
 
-[![MCP](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io) [![Node](https://img.shields.io/badge/Node-18%2B-brightgreen)](https://nodejs.org) [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![MCP](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io) [![Node](https://img.shields.io/badge/Node-18%2B-brightgreen)](https://nodejs.org) [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21319705.svg)](https://doi.org/10.5281/zenodo.21319705)
 
 Model Context Protocol server for **two UN human-rights corpora**, exposed as
 five read-only tools over one connector:
@@ -248,6 +248,6 @@ published before 9 December 2026 were licensed under PolyForm Noncommercial
 ## Citation
 
 > Szoszkiewicz, Ł. (2026). *mcp-unhrdb: MCP server for UNHRDB and UHRI+*
-> (Version 0.4.0) [Computer software].
+> (Version 0.4.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.21319705
 
 Machine-readable citation metadata is available in [`CITATION.cff`](CITATION.cff).
