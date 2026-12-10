@@ -54,5 +54,15 @@ if (annId) {
   console.log(`\n--- lookup_recommendation (${annId.slice(0, 8)}…) ---\n` + one.content[0].text.slice(0, 500));
 }
 
+// --- ICCPR Article 4(3) derogations corpus (third dataset) ---
+const dStates = await client.callTool({ name: 'list_derogation_states', arguments: {} });
+console.log('\n--- list_derogation_states ---\n' + dStates.content[0].text.slice(0, 450));
+
+const dLatvia = await client.callTool({ name: 'search_derogations', arguments: { state: 'Latvia', year_start: 2020, year_end: 2021, limit: 10 } });
+console.log('\n--- search_derogations (Latvia 2020–2021) ---\n' + dLatvia.content[0].text.slice(0, 600));
+
+const dOne = await client.callTool({ name: 'lookup_derogation', arguments: { id: 'C.N.171.2020' } });
+console.log('\n--- lookup_derogation (C.N.171.2020) ---\n' + dOne.content[0].text.slice(0, 500));
+
 await client.close();
 process.exit(0);

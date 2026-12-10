@@ -1,14 +1,15 @@
 {
   "name": "mcp-unhrdb",
   "version": "0.4.0",
-  "description": "MCP server for two UN human-rights corpora: paragraph-level search over Treaty Body General Comments, jurisprudence and Special Procedures reports, plus the UHRI dataset of ~267k recommendations addressed to States.",
+  "description": "MCP server for three UN human-rights corpora: paragraph-level search over Treaty Body General Comments, jurisprudence and Special Procedures reports; the UHRI dataset of ~267k recommendations to States; and the ICCPR Article 4(3) derogations register (1976–2026).",
   "type": "module",
   "bin": {
     "mcp-unhrdb": "src/index.js"
   },
   "scripts": {
     "start": "node src/index.js",
-    "start:http": "node src/http.js"
+    "start:http": "node src/http.js",
+    "test:derogations": "node test-derogations.js"
   },
   "engines": {
     "node": ">=18"

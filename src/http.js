@@ -33,7 +33,14 @@ app.use(express.json({ limit: '1mb' }));
 
 // Liveness probe (used by docker / nginx). No auth.
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', server: 'mcp-unhrdb', transport: 'streamable-http', paragraphsApi: config.API_BASE, recommendationsApi: config.UHRI_API_BASE });
+  res.json({
+    status: 'ok',
+    server: 'mcp-unhrdb',
+    transport: 'streamable-http',
+    paragraphsApi: config.API_BASE,
+    recommendationsApi: config.UHRI_API_BASE,
+    derogationsData: config.DEROGATIONS_DATA,
+  });
 });
 
 // Optional bearer/X-API-Key gate. A no-op when MCP_AUTH_TOKEN is unset

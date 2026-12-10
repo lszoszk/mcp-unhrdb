@@ -11,6 +11,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 COPY src ./src
+COPY data ./data
 
 # Listen locally by default; a fronting proxy (nginx) terminates TLS and
 # exposes it publicly. Override with -e HOST=0.0.0.0 to expose directly.

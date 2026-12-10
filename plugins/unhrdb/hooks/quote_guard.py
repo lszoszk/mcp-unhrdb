@@ -67,6 +67,7 @@ PLUGIN_SKILLS = {"un-human-rights-research", "un-citation-check", "treaty-body-c
 CONNECTOR_TOOLS = {
     "search_paragraphs", "lookup_by_citation", "search_recommendations",
     "lookup_recommendation", "list_uhri_facets",
+    "search_derogations", "lookup_derogation", "list_derogation_states",
 }
 EXCLUDED_RESULT_TOOLS = {
     "WebFetch", "WebSearch", "Write", "Edit", "MultiEdit", "NotebookEdit",
@@ -81,6 +82,7 @@ _AGENT_BLOCKS = re.compile(
 _SAVED_OUTPUT = re.compile(r"saved to:?\s+(/\S+?\.(?:txt|json|md))(?=[.,;]?(?:\s|\\n|$))")
 _CITATION = re.compile(
     r"\b[A-Z]{1,6}(?:/[A-Z0-9.()\-]+){2,}"                # CCPR/C/GC/36, A/HRC/31/57
+    r"|\bC\.N\.\d+\.\d{4}(?:\.TREATIES-[A-Z0-9.\-]+)?"   # C.N.171.2020, C.N.171.2020.TREATIES-IV.4
     r"|[¶§]|\bparas?\.?\s*\d"
     r"|\b(?:GC|GR)\s*(?:No\.?\s*)?\d|General (?:Comment|Recommendation)s?\s+(?:No\.?\s*)?\d"
     r"|\b\d{1,4}/(?:19|20)\d\d\b"                       # communication 488/1992

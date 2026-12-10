@@ -6,14 +6,15 @@ license: Apache-2.0
 
 # Researching UN human rights law with UNHRDB
 
-The UNHRDB connector gives five read-only tools over two separate corpora. Results are the UN's own wording, keyed to a UN document symbol and printed paragraph number, so every statement can be quoted and cited exactly.
+The UNHRDB connector gives eight read-only tools over three separate corpora. Results are the UN's own wording, keyed to a UN document symbol (or depositary notification C.N. symbol / UNTC entry) and printed paragraph number, so every statement can be quoted and cited exactly.
 
 | Corpus | Tools | What it holds |
 |---|---|---|
 | Paragraphs | `search_paragraphs`, `lookup_by_citation` | General Comments / General Recommendations of all treaty bodies (~190 documents); decisions on individual communications of 8 treaty bodies (~4,300); thematic reports of all Special Procedures mandates (~1,600). |
-| UHRI recommendations | `search_recommendations`, `lookup_recommendation`, `list_uhri_facets` | 270,000+ recommendations and observations addressed to individual States by treaty bodies, the UPR and Special Procedures (2006–). |
+| UHRI recommendations | `search_recommendations`, `lookup_recommendation`, `list_uhri_facets` | 270,000+ recommendations and observations addressed to individual States by treaty bodies, the UPR and Special Procedures (2006–), including Human Rights Committee (CCPR) Concluding Observations. |
+| ICCPR derogations | `search_derogations`, `lookup_derogation`, `list_derogation_states` | 976 canonical ICCPR Article 4(3) derogation notifications across 46 States Parties (974 UNTC entries 1976–2026-10-06 merged with 638 C.N. PDFs 2015–2026-10-06), with Lean-verified Register (a) [Art. 4(2)] and Register (b) [GC 29] flags. |
 
-The corpora are never mixed: a paragraph search cannot return a recommendation and vice versa. If the connector is not available, say so and point the user to the hosted endpoint `https://150.254.115.204/unhrdb-mcp-rpc/mcp` (add it as a custom connector) or to the web interface https://lszoszk.github.io/generalcomments/. Do not answer from memory as if you had checked the sources.
+The corpora are never mixed: a paragraph search cannot return a recommendation or a derogation notice, and vice versa. If the connector is not available, say so and point the user to the hosted endpoint `https://150.254.115.204/unhrdb-mcp-rpc/mcp` (add it as a custom connector) or to the web interface https://lszoszk.github.io/generalcomments/. Do not answer from memory as if you had checked the sources.
 
 ## 1. Decide which sources answer the question
 
@@ -23,6 +24,15 @@ Keep their legal character apart, and say which one you are relying on:
 - **Decisions on individual communications** (`scope: "jur"`): the treaty applied to a case. Views on the merits find a violation or no violation; admissibility decisions say nothing on the merits. For case-law questions use the `treaty-body-case-law` skill.
 - **Special Procedures reports** (`scope: "sp"`): the independent expert opinion of a mandate-holder. Persuasive, not binding; never present it as what a treaty requires.
 - **UHRI recommendations**: what a body asked a specific State to do. Evidence of practice and concerns about a country, not interpretation of the treaty. Use the UHRI+ skills (`uhri-plus`, `uhri-plus-country-brief`) when they are installed: https://lszoszk.github.io/UnitedNations_recommendations/skills/README.md
+- **ICCPR Art. 4(3) derogations**: notifications deposited by States Parties with the UN Secretary-General. `"Provisions named"` means articles named in a Covenant context — **never equate naming an article with derogating from it** (a notice may name an article to withdraw a derogation or affirm that it is not derogated from). Always read the verbatim text via `lookup_derogation` before claiming a State derogated from an article.
+
+### Combining ICCPR derogations with Human Rights Committee reactions
+
+When asked what the Human Rights Committee said about a State's derogations (e.g. "what did the Committee tell Latvia about its 2020 derogations?"), query the three corpora separately and keep their provenance distinct:
+
+1. **Notifications** (`search_derogations` + `lookup_derogation`): fetch the State's merged UNTC/C.N. notifications for the period and verify the verbatim text of key notices (check whether any notice withdraws an earlier derogation, and note any Register (a) / Register (b) flags).
+2. **Committee reaction** (`search_recommendations`): query `countries: ["<State>"]`, `bodies: ["CCPR"]`, **`year_start: <derogation_year>` with NO `year_end` cap** (Concluding Observations typically arrive 2–6 years after a derogation). Search with `"derogation"`, `"state of emergency"`, and `"article 4"`, plus one unfiltered check (`bodies: ["CCPR"]`, `countries: ["<State>"]`, `year_start: <derogation_year>`) so you can distinguish **no CCPR review has taken place yet** from **CCPR reviewed the State on date X and stayed silent on Article 4**.
+3. **Normative standard** (`lookup_by_citation`): cite General Comment No. 29 (`CCPR/C/21/Rev.1/Add.11`, e.g. `¶8`, `¶11`, `¶13`, `¶14`, `¶15`, `¶16`) verbatim when discussing non-derogable elements under Register (b).
 
 Committee codes: CCPR (ICCPR), CESCR (ICESCR), CERD, CEDAW, CAT, CRC, CMW, CRPD, CED.
 

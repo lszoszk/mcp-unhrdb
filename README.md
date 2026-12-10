@@ -2,8 +2,8 @@
 
 [![MCP](https://img.shields.io/badge/MCP-Server-blue)](https://modelcontextprotocol.io) [![Node](https://img.shields.io/badge/Node-18%2B-brightgreen)](https://nodejs.org) [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21319705.svg)](https://doi.org/10.5281/zenodo.21319705)
 
-Model Context Protocol server for **two UN human-rights corpora**, exposed as
-five read-only tools over one connector:
+Model Context Protocol server for **three UN human-rights corpora**, exposed as
+eight read-only tools over one connector:
 
 1. **UNHRDB paragraphs** — a paragraph-level corpus of UN Treaty Body General
    Comments, individual-communication jurisprudence, and Special Procedures
@@ -13,11 +13,18 @@ five read-only tools over one connector:
    addressed to individual UN Member States by the Universal Periodic Review,
    Treaty Bodies and Special Procedures (2006–present), citable by UN document
    symbol.
+3. **ICCPR Article 4(3) derogations** — 976 canonical notifications across 46
+   States Parties, merged from 974 UNTC entries (1976–2026-10-06) and 638 UN
+   Depositary Notification PDFs (2015–2026-10-06), tagged with Lean-verified
+   Register (a) [ICCPR art. 4(2)] and Register (b) [General Comment No. 29]
+   classifications, served from a prebuilt SHA-256-pinned snapshot
+   (`data/iccpr_derogations.json.gz`).
 
-The two corpora are **never blended** — each tool queries exactly one backend,
-so a recommendations search can't return a General Comment and vice versa. Ask
-in plain language ("search the *recommendations* for…" / "in *General Comments*
-only") and the tool descriptions route it.
+The three corpora are **never blended** — each tool queries exactly one source,
+so a recommendations search can't return a General Comment or a derogation
+notice and vice versa. Ask in plain language ("search the *recommendations*
+for…" / "in *General Comments* only" / "Latvia's ICCPR *derogations* in 2020")
+and the tool descriptions route it.
 
 It runs as a stdio (or HTTP) process and is a thin wrapper over the live HTTP
 APIs: it adds no index of its own, it just re-exposes the search backends over
@@ -118,9 +125,17 @@ the quotation hook in Daniel Epps's
 | `lookup_recommendation` | Fetch the full verbatim record for one recommendation by its `annotation_id` (from a search result) — complete text plus every theme / affected-person / SDG / region label. |
 | `list_uhri_facets` | List valid filter values (country names, body codes, regions, annotation types, year span). Call it first for exact spellings. |
 
-Every result is a **verbatim** UN paragraph or recommendation with its
-signature/symbol — no paraphrase, no synthesised text — so answers stay citable
-to the original UN document.
+**ICCPR Article 4(3) derogations corpus** (UNTC + UN Depositary Notifications):
+
+| Tool | Description |
+|---|---|
+| `search_derogations` | Search and filter 976 canonical ICCPR Art. 4(3) notifications across 46 States (1976–2026-10-06). Filters: `state` (with common UN aliases), `article` (1–53), `query`, `year_start`/`year_end`, `touches_register` (`all` / `a` / `b_whole` / `b_element`), `include_text`, `limit`, `page`. Emits an explicit coverage warning when filtering by article/register over pre-2015 years (UNTC summaries only). |
+| `lookup_derogation` | Fetch the complete verbatim text and full provenance of one notification by C.N. symbol (`C.N.171.2020`) or UNTC entry ID (`U0948`, or linked `U0319`), including both dates, PDF SHA-256, provisions named, and Register (a)/(b) tags with GC 29 pins. |
+| `list_derogation_states` | List all 46 States Parties with recorded Article 4(3) notifications, counts, year spans, and Register (a)/(b) flag totals. |
+
+Every result is a **verbatim** UN paragraph, recommendation or depositary
+notification with its signature/symbol — no paraphrase, no synthesised text —
+so answers stay citable to the original UN document.
 
 ## Two transports
 
@@ -168,6 +183,7 @@ node test-smoke.js
 | `UHRI_API_BASE` | `https://150.254.115.204/uhri-api/api` | Base URL of the **UHRI recommendations** API. Public route needs no key; co-located self-hosting uses `http://127.0.0.1:8001/api`. |
 | `UHRI_API_KEY` | _(empty)_ | Optional token for the UHRI API (`X-API-Key`). The public route ignores it. |
 | `UNHRDB_INSECURE_TLS` | `0` | `1` accepts an untrusted certificate on the API host (applies to both APIs). The public APIs have carried a Let's Encrypt certificate since September 2026, so the default is now strict; set `1` only for a self-hosted API behind a self-signed cert. The relaxed TLS is scoped to this server's own HTTPS agent — it does not weaken TLS globally. |
+| `ICCPR_DEROGATIONS_DATA` | `data/iccpr_derogations.json.gz` | Path to the prebuilt gzipped ICCPR derogations snapshot. Rebuild from `iccpr_lean/data/derogations.json` with `python3 scripts/build_derogations_data.py --source <path>`. |
 
 ## Wire into Claude Desktop
 
@@ -234,10 +250,11 @@ receive the 405 the Streamable HTTP spec requires for `GET`/`DELETE`.
 - `search_recommendations` accepts clean body codes (`CAT`, `CCPR`, `UPR`) and
   country names as spelled by `list_uhri_facets`; multiple values in a filter
   are OR-combined. `themes` / `affected_persons` / `sdgs` take exact long labels.
-- Five read-only tools over two corpora. `lookup_recommendation` currently
-  resolves an `annotation_id`; lookup by UN **symbol** needs a `symbol` filter
-  on the records API (pending a backend pass). Candidate next tools:
-  `get_document` (full paragraph text), `find_related` (embedding neighbours).
+- Eight read-only tools over three separate corpora. `lookup_recommendation`
+  currently resolves an `annotation_id`; lookup by UN **symbol** needs a
+  `symbol` filter on the records API (pending a backend pass). Candidate next
+  tools: `get_document` (full paragraph text), `find_related` (embedding
+  neighbours).
 
 ## License
 
