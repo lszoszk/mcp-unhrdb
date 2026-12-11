@@ -6,10 +6,13 @@
  *   - src/index.js  stdio  (Claude Code / Claude Desktop)
  *   - src/http.js   HTTP   (remote: Cowork, claude.ai, registry)
  *
- * Two corpora, two APIs on the same VM (never blended — each tool hits exactly
- * one backend):
- *   - UNHRDB paragraphs  (search_paragraphs / lookup_by_citation)  -> UNHRDB_API_BASE
- *   - UHRI recommendations (search_recommendations / list_uhri_facets) -> UHRI_API_BASE
+ * Three corpora, strictly separate (never blended — each tool queries exactly
+ * one source):
+ *   - UNHRDB paragraphs   (search_paragraphs / lookup_by_citation)           -> UNHRDB_API_BASE
+ *   - UHRI recommendations (search_recommendations / lookup_recommendation /
+ *                           list_uhri_facets)                                -> UHRI_API_BASE
+ *   - ICCPR derogations   (search_derogations / lookup_derogation /
+ *                           list_derogation_states)                          -> data/iccpr_derogations.json.gz
  *
  * Config (env):
  *   UNHRDB_API_BASE     default https://150.254.115.204/unhrdb-api/api
@@ -25,6 +28,12 @@ import { z } from 'zod';
 import https from 'node:https';
 import http from 'node:http';
 import zlib from 'node:zlib';
+import {
+  getDataPath as getDerogationsDataPath,
+  listDerogationStates,
+  lookupDerogation,
+  searchDerogations,
+} from './derogations.js';
 
 const API_BASE = (process.env.UNHRDB_API_BASE || 'https://150.254.115.204/unhrdb-api/api').replace(/\/$/, '');
 const API_KEY = process.env.UNHRDB_API_KEY || '';
@@ -39,7 +48,14 @@ const INSECURE_TLS = (process.env.UNHRDB_INSECURE_TLS ?? '0') === '1';
 // (GHSA-mrhx-c7xc-m3w5: one issue object per bad element, unbounded).
 const MAX_FILTER_VALUES = 200;
 
-export const config = { API_BASE, API_KEY, UHRI_API_BASE, UHRI_API_KEY, INSECURE_TLS };
+export const config = {
+  API_BASE,
+  API_KEY,
+  UHRI_API_BASE,
+  UHRI_API_KEY,
+  INSECURE_TLS,
+  DEROGATIONS_DATA: getDerogationsDataPath(),
+};
 
 // The VM serves the API behind a self-signed cert. Scope the relaxed TLS to
 // an explicit agent rather than the global NODE_TLS_REJECT_UNAUTHORIZED so we
@@ -164,7 +180,7 @@ function formatRecFull(r) {
 // Build a fresh McpServer with both tools registered. A new instance per
 // call keeps the HTTP transport's stateless mode safe (no shared session).
 export function buildServer() {
-  const server = new McpServer({ name: 'mcp-unhrdb', version: '0.3.0' });
+  const server = new McpServer({ name: 'mcp-unhrdb', version: '0.5.0' });
 
   server.registerTool(
     'search_paragraphs',
@@ -378,6 +394,65 @@ export function buildServer() {
         return { isError: true, content: [{ type: 'text', text: `No recommendation found with annotation_id "${annotation_id}".` }] };
       }
       return { content: [{ type: 'text', text: formatRecFull(r) }] };
+    }
+  );
+
+  // ---------------------------------------------------------------------------
+  // ICCPR Article 4(3) Derogations corpus — the third dataset. Distinct static
+  // UNTC + C.N. snapshot (Lean-verified M1/M2); never blended with paragraphs
+  // or UHRI recommendations.
+  // ---------------------------------------------------------------------------
+
+  server.registerTool(
+    'search_derogations',
+    {
+      title: 'Search ICCPR Art. 4(3) derogation notifications',
+      description:
+        'Search and filter the ICCPR Article 4(3) derogations register — 976 canonical notifications merged from 974 UNTC entries (1976–2026-10-06) and 638 UN Depositary Notification PDFs (2015–2026-10-06), across 46 States Parties, with Lean-verified Register (a) [Art. 4(2) text] and Register (b) [General Comment No. 29] tags. Returns "provisions named" in a Covenant context (naming an article is NOT proof of derogation: notices also name articles to withdraw or exclude them). Strictly separate from UNHRDB paragraphs and UHRI recommendations: for Human Rights Committee Concluding Observations reacting to a State\'s derogations, follow up with search_recommendations (bodies: ["CCPR"], year_start >= derogation year). For full verbatim text of one notice, call lookup_derogation.',
+      inputSchema: {
+        state: z.string().optional().describe('State Party name (accepts common UN aliases like "Turkey"/"Türkiye", "UK", "Russia", "Palestine", "Latvia"). Call list_derogation_states for the exact 46-State list.'),
+        article: z.coerce.number().int().min(1).max(53).optional().describe('ICCPR article number (1–53) named in the notice. Note: pre-2015 UNTC summaries frequently omit article numbers.'),
+        query: z.string().optional().describe('Free-text search over verbatim C.N./UNTC text (bare words are ANDed; wrap phrases in quotes, e.g. \'"martial law"\' or \'COVID-19\').'),
+        year_start: z.coerce.number().int().min(1976).max(2100).optional().describe('Earliest notification year, inclusive (e.g. 2020).'),
+        year_end: z.coerce.number().int().min(1976).max(2100).optional().describe('Latest notification year, inclusive (e.g. 2021).'),
+        touches_register: z.enum(['all', 'a', 'b_whole', 'b_element']).default('all').describe('Filter by Lean-verified non-derogable register: "a" = Art. 4(2) text (6, 7, 8(1)-(2), 11, 15, 16, 18, or art. 8 whole); "b_whole" = GC 29 whole protection (art. 10, 9(4), 14(2)); "b_element" = GC 29 protected element (arts. 2, 3, 9, 12, 14, 20, 23(4), 24(1), 25, 26, 27); "all" = no register filter.'),
+        include_text: z.boolean().default(false).describe('If true, include full verbatim notice text inline (default false returns a short excerpt; use lookup_derogation for one notice in full).'),
+        limit: z.coerce.number().int().min(1).max(20).default(10).describe('Max notifications to return (1–20).'),
+        page: z.coerce.number().int().min(1).default(1).describe('Page of results.'),
+      },
+    },
+    async (args) => {
+      const text = searchDerogations(args);
+      return { content: [{ type: 'text', text }] };
+    }
+  );
+
+  server.registerTool(
+    'lookup_derogation',
+    {
+      title: 'Fetch one ICCPR derogation notification verbatim',
+      description:
+        'Retrieve the complete verbatim text and full provenance metadata of a single ICCPR Article 4(3) derogation notification by its C.N. symbol (e.g. "C.N.171.2020" or "C.N.171.2020.TREATIES-IV.4") or UNTC entry ID (e.g. "U0948", or a linked UNTC ID like "U0319"). Returns the verbatim C.N. text, any linked UNTC entry text, both dates (with date-difference notes), PDF SHA-256, provisions named, and Register (a)/(b) tags with General Comment No. 29 pins.',
+      inputSchema: {
+        id: z.string().min(1).describe('C.N. symbol (e.g. "C.N.171.2020") or UNTC entry ID (e.g. "U0948") from search_derogations.'),
+      },
+    },
+    async ({ id }) => {
+      const res = lookupDerogation(id);
+      return { isError: !res.found, content: [{ type: 'text', text: res.text }] };
+    }
+  );
+
+  server.registerTool(
+    'list_derogation_states',
+    {
+      title: 'List States in the ICCPR derogations register',
+      description:
+        'List all 46 States Parties that have filed ICCPR Article 4(3) derogation notifications in the UNTC/C.N. snapshot (1976–2026-10-06), with event counts, C.N. PDF counts, year spans, and Register (a) / Register (b)-whole flag counts. Call this first to verify State spellings or check whether a State has ever notified under Article 4.',
+      inputSchema: {},
+    },
+    async () => {
+      return { content: [{ type: 'text', text: listDerogationStates() }] };
     }
   );
 

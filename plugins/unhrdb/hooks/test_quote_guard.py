@@ -274,6 +274,38 @@ class QuoteGuardTest(unittest.TestCase):
                            env={**os.environ, "UNHRDB_QUOTE_GUARD": "off"})
         self.assertEqual(p.stdout.strip(), "")
 
+    # --- ICCPR derogations tools & C.N. citations
+
+    def test_cn_verbatim_quote_passes(self):
+        cn_text = (
+            "C.N.171.2020.TREATIES-IV.4 — Latvia\n"
+            "The Government of the Republic of Latvia withdraws its derogation from Article 21 of the Covenant."
+        )
+        der = [
+            tool_use("d1", "mcp__plugin_unhrdb_unhrdb__lookup_derogation", {"id": "C.N.171.2020"}),
+            tool_result("d1", cn_text),
+        ]
+        out = self.check([
+            prompt("What did Latvia say in C.N.171.2020?"), *der,
+            reply('In C.N.171.2020, Latvia stated that it "withdraws its derogation from Article 21 of the Covenant".'),
+        ])
+        self.assertIsNone(out)
+
+    def test_cn_fabricated_quote_blocked(self):
+        cn_text = (
+            "C.N.171.2020.TREATIES-IV.4 — Latvia\n"
+            "The Government of the Republic of Latvia withdraws its derogation from Article 21 of the Covenant."
+        )
+        der = [
+            tool_use("d1", "mcp__plugin_unhrdb_unhrdb__lookup_derogation", {"id": "C.N.171.2020"}),
+            tool_result("d1", cn_text),
+        ]
+        out = self.check([
+            prompt("What did Latvia say in C.N.171.2020?"), *der,
+            reply('C.N.171.2020 declares that "Latvia permanently suspended all human rights treaties indefinitely".'),
+        ])
+        self.assertEqual(out["decision"], "block")
+
 
 if __name__ == "__main__":
     unittest.main()
