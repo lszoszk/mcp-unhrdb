@@ -9,10 +9,15 @@ eight read-only tools over one connector:
    Comments, individual-communication jurisprudence, and Special Procedures
    reports (≈323,000 paragraphs across ≈6,080 documents, citable to the
    paragraph number).
-2. **UHRI recommendations** — more than 270,000 recommendations and observations
-   addressed to individual UN Member States by the Universal Periodic Review,
-   Treaty Bodies and Special Procedures (2006–present), citable by UN document
-   symbol.
+2. **UHRI+ recommendations** — more than 320,000 recommendations and
+   observations addressed to individual UN Member States by the Universal
+   Periodic Review, Treaty Bodies and Special Procedures (1986–present), citable
+   by UN document symbol. Two sources: the OHCHR Universal Human Rights Index
+   (about 280,000 records, 2006–present) and about 40,700 paragraphs of
+   treaty-body concluding observations of 1986–2006 from
+   [bayefsky.com](https://www.bayefsky.com/) (text as of November 2012, one
+   record per numbered paragraph, themes assigned automatically); results mark
+   the second source.
 3. **ICCPR Article 4(3) derogations** — 976 canonical notifications across 46
    States Parties, merged from 974 UNTC entries (1976–2026-10-06) and 638 UN
    Depositary Notification PDFs (2015–2026-10-06), tagged with Lean-verified

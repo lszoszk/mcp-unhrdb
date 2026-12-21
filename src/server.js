@@ -146,25 +146,36 @@ function formatHit(h) {
 const _deprefix = (s) => String(s || '').replace(/^[-\s]+/, '').trim();
 
 // One UHRI recommendation, verbatim, with citation metadata.
+// Records of other sources (bayefsky.com, concluding observations of
+// 1986–2006) carry Source/SourceNote and an exact Citation ("A/57/40 (Vol. I),
+// para. 80 (4)"); OHCHR UHRI records have neither.
+const _isOtherSource = (r) => r.Source && r.Source !== 'ohchr';
+const _sourceLine = (r) => _isOtherSource(r)
+  ? `Source: ${r.Source === 'bayefsky' ? 'bayefsky.com (text as of November 2012), not the OHCHR UHRI' : r.Source}${r.TagsOrigin === 'automatic' ? '; themes assigned automatically' : ''}`
+  : '';
+
 function formatRec(r) {
-  const sym = r.Symbol || '(no UN document symbol)';
+  const sym = r.Citation || r.Symbol || '(no UN document symbol)';
   const where = [_deprefix(r.Body), (r.Countries || [])[0], (r.PublicationDate || '').slice(0, 4)]
     .filter(Boolean).join(' · ');
   const type = _deprefix(r.AnnotationType);
   const text = (r.TextPlainCleaned || r.Text || '').trim();
   const themes = (r.Themes || []).slice(0, 4).join('; ');
+  const src = _sourceLine(r);
   return `${sym}${where ? ` (${where})` : ''}${type ? ` — ${type}` : ''}\n${text}` +
     (themes ? `\nThemes: ${themes}` : '') +
+    (src ? `\n${src}` : '') +
     `\n[annotation_id: ${r.AnnotationId}]`;
 }
 
 // One UHRI record in full detail (for lookup_recommendation): every label,
 // both the section path and the complete verbatim text.
 function formatRecFull(r) {
-  const lines = [`${r.Symbol || '(no UN document symbol)'} — ${_deprefix(r.AnnotationType) || 'record'}`];
+  const lines = [`${r.Citation || r.Symbol || '(no UN document symbol)'} — ${_deprefix(r.AnnotationType) || 'record'}`];
   const meta = [_deprefix(r.Body), (r.Countries || []).join(', '), (r.PublicationDate || '').slice(0, 10)]
     .filter(Boolean).join(' · ');
   if (meta) lines.push(meta);
+  if (r.StateAsReported) lines.push(`State as named in the document: ${r.StateAsReported}`);
   const section = (r.SectionHeadings || []).filter(Boolean).join(' > ');
   if (section) lines.push(`Section: ${section}`);
   lines.push('', (r.TextPlainCleaned || r.Text || '').trim(), '');
@@ -173,6 +184,11 @@ function formatRecFull(r) {
   label('Affected persons', r.AffectedPersons);
   label('SDGs', r.Sdgs);
   label('Regions', r.Regions);
+  if (_isOtherSource(r)) {
+    lines.push(_sourceLine(r));
+    if (r.SourceNote) lines.push(r.SourceNote);
+    if (r.SourceUrl) lines.push(`Source file: ${r.SourceUrl}`);
+  }
   lines.push(`[annotation_id: ${r.AnnotationId} · document_id: ${r.DocumentId} · symbol: ${r.Symbol || '—'}]`);
   return lines.join('\n');
 }
@@ -288,7 +304,7 @@ export function buildServer() {
     {
       title: 'Search UHRI recommendations to States',
       description:
-        'Full-text + faceted search over the UHRI dataset — ~267,000 human-rights RECOMMENDATIONS and observations addressed to individual UN Member States by the Universal Periodic Review, Treaty Bodies and Special Procedures (2006–present). Returns each item verbatim with its UN document symbol, issuing body, country, year and annotation_id for citation. This is the State-directed recommendations corpus; for the text of General Comments, individual-communication jurisprudence, or Special Procedures thematic reports, use search_paragraphs instead — the two corpora are never combined. Call list_uhri_facets first for exact country names and body codes.',
+        'Full-text + faceted search over the UHRI+ dataset — ~321,000 human-rights RECOMMENDATIONS and observations addressed to individual UN Member States by the Universal Periodic Review, Treaty Bodies and Special Procedures (1986–present). Two sources: the OHCHR Universal Human Rights Index (~280,000 records, 2006–present) and ~40,700 paragraphs of treaty-body concluding observations of 1986–2006 from bayefsky.com (text as of November 2012; one record per numbered paragraph; themes, SDGs and groups assigned automatically). Returns each item verbatim with its UN document symbol (with the paragraph number where known), issuing body, country, year and annotation_id for citation; bayefsky.com records are marked with their source. This is the State-directed recommendations corpus; for the text of General Comments, individual-communication jurisprudence, or Special Procedures thematic reports, use search_paragraphs instead — the two corpora are never combined. Call list_uhri_facets first for exact country names and body codes.',
       inputSchema: {
         query: z.string().optional().describe('Free-text terms matched against the recommendation text, e.g. "solitary confinement". Optional — omit to browse by filters alone.'),
         countries: z.array(z.string()).max(MAX_FILTER_VALUES).optional().describe('Country names as used by the UN, e.g. ["Poland","France"]. Multiple values = OR. See list_uhri_facets.'),
@@ -344,7 +360,7 @@ export function buildServer() {
     {
       title: 'List UHRI filter values',
       description:
-        'List the valid filter values for search_recommendations — the country names, issuing-body codes, region groups, annotation types and year span in the UHRI recommendations dataset. Call this when you need exact country/body spellings before filtering. This describes the recommendations corpus only, not the paragraph corpus (search_paragraphs).',
+        'List the valid filter values for search_recommendations — the country names, issuing-body codes, region groups, annotation types and year span (1986–present) in the UHRI+ recommendations dataset. Call this when you need exact country/body spellings before filtering. This describes the recommendations corpus only, not the paragraph corpus (search_paragraphs).',
       inputSchema: {
         kind: z.enum(['all', 'countries', 'bodies', 'regions', 'types']).default('all').describe('Which facet to list; "all" returns a compact summary of each (countries listed on request).'),
       },
@@ -377,9 +393,9 @@ export function buildServer() {
     {
       title: 'Fetch one UHRI recommendation by id',
       description:
-        'Retrieve the full verbatim record for a single UHRI recommendation by its annotation_id (the UUID shown in search_recommendations results, e.g. "[annotation_id: 7ea1…]"). Returns the complete item — full text, UN document symbol, issuing body, country, date, themes, affected persons, SDGs. This reads the UHRI recommendations corpus; to resolve a General-Comment / jurisprudence / Special-Procedures citation, use lookup_by_citation instead.',
+        'Retrieve the full verbatim record for a single UHRI+ recommendation by its annotation_id (shown in search_recommendations results: a UUID for OHCHR UHRI records, e.g. "[annotation_id: 7ea1…]", or "bayefsky-…" for the concluding observations of 1986–2006 from bayefsky.com). Returns the complete item — full text, UN document symbol and paragraph, issuing body, country, date, themes, affected persons, SDGs, and for bayefsky.com records the source note, the source file and the State as named in the document. This reads the UHRI recommendations corpus; to resolve a General-Comment / jurisprudence / Special-Procedures citation, use lookup_by_citation instead.',
       inputSchema: {
-        annotation_id: z.string().min(1).describe('The UHRI annotation_id (UUID) from a search_recommendations result.'),
+        annotation_id: z.string().min(1).describe('The annotation_id from a search_recommendations result (a UUID, or "bayefsky-…").'),
       },
     },
     async ({ annotation_id }) => {
