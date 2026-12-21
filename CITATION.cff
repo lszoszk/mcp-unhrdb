@@ -8,7 +8,7 @@ authors:
     email: "l.szoszkiewicz@amu.edu.pl"
     affiliation: "Adam Mickiewicz University, Poznań"
     orcid: "https://orcid.org/0000-0001-6671-2893"
-abstract: "A Model Context Protocol server exposing source-exact search and lookup tools for the UNHRDB paragraph corpus and UHRI recommendations corpus."
+abstract: "A Model Context Protocol server exposing source-exact search and lookup tools for the UNHRDB paragraph corpus and the UHRI+ recommendations corpus (OHCHR UHRI 2006–2026 and treaty-body concluding observations of 1986–2006 from bayefsky.com)."
 keywords:
   - "Model Context Protocol"
   - "human rights"
@@ -17,6 +17,6 @@ keywords:
   - "research software"
 license: "Apache-2.0"
 repository-code: "https://github.com/lszoszk/mcp-unhrdb"
-version: "0.4.0"
+version: "0.5.0"
 doi: "10.5281/zenodo.21319705"
-date-released: "2026-12-09"
+date-released: "2026-12-21"

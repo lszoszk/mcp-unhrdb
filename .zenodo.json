@@ -3,7 +3,7 @@
   "upload_type": "software",
   "access_right": "open",
   "license": "apache-2.0",
-  "description": "Model Context Protocol server exposing source-exact search and lookup tools for the UNHRDB paragraph corpus and UHRI recommendations corpus.",
+  "description": "Model Context Protocol server exposing source-exact search and lookup tools for two UN human-rights corpora: the UNHRDB paragraph corpus (General Comments, individual-communication jurisprudence and Special Procedures reports) and the UHRI+ recommendations corpus (about 321,000 recommendations to States, 1986–2026: the OHCHR Universal Human Rights Index and treaty-body concluding observations of 1986–2006 from bayefsky.com, which results mark as such).",
   "creators": [
     {
       "name": "Szoszkiewicz, Łukasz",
@@ -11,9 +11,25 @@
       "orcid": "0000-0001-6671-2893"
     }
   ],
-  "keywords": ["Model Context Protocol", "human rights", "United Nations", "legal information retrieval", "research software"],
+  "keywords": [
+    "Model Context Protocol",
+    "human rights",
+    "United Nations",
+    "legal information retrieval",
+    "research software"
+  ],
   "related_identifiers": [
-    {"identifier": "https://doi.org/10.5281/zenodo.10495719", "relation": "isSupplementTo", "scheme": "doi", "resource_type": "software"},
-    {"identifier": "https://doi.org/10.5281/zenodo.21319464", "relation": "isSupplementTo", "scheme": "doi", "resource_type": "software"}
+    {
+      "identifier": "https://doi.org/10.5281/zenodo.10495719",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://doi.org/10.5281/zenodo.21319464",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "software"
+    }
   ]
 }
