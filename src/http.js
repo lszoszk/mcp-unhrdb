@@ -91,8 +91,8 @@ a{color:#9b2f22}.ok{color:#2a7a3b}</style></head><body><main>
 <code>${endpoint}</code>
 <p>Step-by-step for each app, and a page you can hand to your assistant so it does the connecting:<br>
 <a href="${GUIDE_URL}">${GUIDE_URL.replace(/^https?:\/\//, '')}</a></p>
-<p>What it gives the assistant: five read-only tools over UN human-rights texts — search and look up more than 270,000
-recommendations to States (UHRI), and paragraph-level search over General Comments, jurisprudence and Special Procedures reports —
+<p>What it gives the assistant: five read-only tools over UN human-rights texts — search and look up more than 320,000
+recommendations to States (UHRI+, 1986–2026), and paragraph-level search over General Comments, jurisprudence and Special Procedures reports —
 always verbatim, with the UN document symbol. Free, no account. Source: <a href="https://github.com/lszoszk/mcp-unhrdb">github.com/lszoszk/mcp-unhrdb</a>.</p>
 </main></body></html>`;
 app.get(['/', '/mcp'], (req, res) => {

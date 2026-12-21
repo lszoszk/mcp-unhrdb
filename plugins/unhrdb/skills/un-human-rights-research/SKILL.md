@@ -11,7 +11,7 @@ The UNHRDB connector gives five read-only tools over two separate corpora. Resul
 | Corpus | Tools | What it holds |
 |---|---|---|
 | Paragraphs | `search_paragraphs`, `lookup_by_citation` | General Comments / General Recommendations of all treaty bodies (~190 documents); decisions on individual communications of 8 treaty bodies (~4,300); thematic reports of all Special Procedures mandates (~1,600). |
-| UHRI recommendations | `search_recommendations`, `lookup_recommendation`, `list_uhri_facets` | 270,000+ recommendations and observations addressed to individual States by treaty bodies, the UPR and Special Procedures (2006–). |
+| UHRI recommendations | `search_recommendations`, `lookup_recommendation`, `list_uhri_facets` | 320,000+ recommendations and observations addressed to individual States by treaty bodies, the UPR and Special Procedures (1986–). Records of 1986–2006 come from bayefsky.com, not the OHCHR UHRI, and say so in the result (`Source:` line); their themes are automatic. Cite them by the symbol and paragraph shown (e.g. `A/57/40 (Vol. I), para. 80 (4)`). |
 
 The corpora are never mixed: a paragraph search cannot return a recommendation and vice versa. If the connector is not available, say so and point the user to the hosted endpoint `https://150.254.115.204/unhrdb-mcp-rpc/mcp` (add it as a custom connector) or to the web interface https://lszoszk.github.io/generalcomments/. Do not answer from memory as if you had checked the sources.
 
