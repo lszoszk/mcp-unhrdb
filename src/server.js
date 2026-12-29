@@ -177,6 +177,9 @@ function formatRecFull(r) {
   return lines.join('\n');
 }
 
+// Every tool only reads a closed corpus; clients use these hints to decide when to ask the user first.
+const READ_ONLY = { readOnlyHint: true, idempotentHint: true, openWorldHint: false };
+
 // Build a fresh McpServer with both tools registered. A new instance per
 // call keeps the HTTP transport's stateless mode safe (no shared session).
 export function buildServer() {
@@ -186,6 +189,7 @@ export function buildServer() {
     'search_paragraphs',
     {
       title: 'Search UN human rights paragraphs',
+      annotations: READ_ONLY,
       description:
         'Full-text search over the UN Human Rights Database — paragraph-level corpus of Treaty Body General Comments (gc), individual-communication jurisprudence (jur), and Special Procedures reports (sp). Returns verbatim paragraphs with their UN signature and paragraph number for citation. Use scope to restrict to one collection. This is the treaty-body / expert-commentary corpus; for recommendations and observations addressed to individual States (the separate UHRI dataset), use search_recommendations instead — the two corpora are never combined.',
       inputSchema: {
@@ -218,6 +222,7 @@ export function buildServer() {
     'lookup_by_citation',
     {
       title: 'Resolve a UN citation to its paragraph',
+      annotations: READ_ONLY,
       description:
         'Resolve a UN document citation to its verbatim paragraph(s). Accepts a signature with an optional paragraph number, e.g. "CRC/C/GC/25 ¶12", "A/HRC/61/42 para 10", or just "CEDAW/C/GC/30" for document metadata. Matches on the printed paragraph number (¶), not internal index.',
       inputSchema: {
@@ -287,6 +292,7 @@ export function buildServer() {
     'search_recommendations',
     {
       title: 'Search UHRI recommendations to States',
+      annotations: READ_ONLY,
       description:
         'Full-text + faceted search over the UHRI+ dataset — ~321,000 human-rights RECOMMENDATIONS and observations addressed to individual UN Member States by the Universal Periodic Review, Treaty Bodies and Special Procedures (1986–present). Two sources: the OHCHR Universal Human Rights Index (~280,000 records, 2006–present) and ~40,700 paragraphs of treaty-body concluding observations of 1986–2006 from bayefsky.com (text as of November 2012; one record per numbered paragraph; themes, SDGs and groups assigned automatically). Returns each item verbatim with its UN document symbol (with the paragraph number where known), issuing body, country, year and annotation_id for citation; bayefsky.com records are marked with their source. This is the State-directed recommendations corpus; for the text of General Comments, individual-communication jurisprudence, or Special Procedures thematic reports, use search_paragraphs instead — the two corpora are never combined. Call list_uhri_facets first for exact country names and body codes.',
       inputSchema: {
@@ -343,6 +349,7 @@ export function buildServer() {
     'list_uhri_facets',
     {
       title: 'List UHRI filter values',
+      annotations: READ_ONLY,
       description:
         'List the valid filter values for search_recommendations — the country names, issuing-body codes, region groups, annotation types and year span (1986–present) in the UHRI+ recommendations dataset. Call this when you need exact country/body spellings before filtering. This describes the recommendations corpus only, not the paragraph corpus (search_paragraphs).',
       inputSchema: {
@@ -376,6 +383,7 @@ export function buildServer() {
     'lookup_recommendation',
     {
       title: 'Fetch one UHRI recommendation by id',
+      annotations: READ_ONLY,
       description:
         'Retrieve the full verbatim record for a single UHRI+ recommendation by its annotation_id (shown in search_recommendations results: a UUID for OHCHR UHRI records, e.g. "[annotation_id: 7ea1…]", or "bayefsky-…" for the concluding observations of 1986–2006 from bayefsky.com). Returns the complete item — full text, UN document symbol and paragraph, issuing body, country, date, themes, affected persons, SDGs, and for bayefsky.com records the source note, the source file and the State as named in the document. This reads the UHRI recommendations corpus; to resolve a General-Comment / jurisprudence / Special-Procedures citation, use lookup_by_citation instead.',
       inputSchema: {

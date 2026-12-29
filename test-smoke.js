@@ -8,6 +8,7 @@ await client.connect(transport);
 
 const tools = await client.listTools();
 console.log('TOOLS:', tools.tools.map(t => t.name).join(', '));
+if (!tools.tools.every((t) => t.title && t.annotations?.readOnlyHint === true)) throw new Error('a tool has no title or read-only hint');
 
 const s = await client.callTool({ name: 'search_paragraphs', arguments: { query: 'best interests of the child digital', scope: 'gc', limit: 2 } });
 console.log('\n--- search_paragraphs ---\n' + s.content[0].text.slice(0, 700));
