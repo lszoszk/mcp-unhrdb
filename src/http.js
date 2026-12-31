@@ -53,7 +53,8 @@ const jsonRpcError = (res, status, code, message) =>
 app.post('/mcp', async (req, res) => {
   if (!authorized(req)) return jsonRpcError(res, 401, -32001, 'Unauthorized');
   try {
-    const server = buildServer();
+    // nginx sets X-Real-IP to the client's address and overwrites any value sent.
+    const server = buildServer(req.headers['x-real-ip']);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     res.on('close', () => { transport.close(); server.close(); });
     await server.connect(transport);

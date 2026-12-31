@@ -49,7 +49,7 @@ const httpsAgent = new https.Agent({ rejectUnauthorized: !INSECURE_TLS });
 // Use node:http(s) directly rather than global fetch: native fetch (undici)
 // ignores a custom `agent`, so the self-signed-cert bypass would not apply.
 // Generic over `base`/`apiKey` so both corpora share one request path.
-function requestJson(base, path, params = {}, apiKey = '') {
+function requestJson(base, path, params = {}, apiKey = '', clientIp = '') {
   const url = new URL(base + path);
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
@@ -58,6 +58,9 @@ function requestJson(base, path, params = {}, apiKey = '') {
   const lib = isHttps ? https : http;
   const headers = { accept: 'application/json' };
   if (apiKey) headers['x-api-key'] = apiKey;
+  // The API limits searches per client address. Pass it on only to a co-located
+  // API (plain http), never to a remote one.
+  if (clientIp && !isHttps) headers['x-real-ip'] = clientIp;
   const opts = { headers };
   if (isHttps) opts.agent = httpsAgent;
   return new Promise((resolve, reject) => {
@@ -88,8 +91,6 @@ function requestJson(base, path, params = {}, apiKey = '') {
   });
 }
 
-// UNHRDB paragraph corpus (Treaty Body General Comments / jurisprudence / SP).
-const apiGet = (path, params) => requestJson(API_BASE, path, params, API_KEY);
 // UHRI+ recommendations corpus.
 const uhriGet = (path, params) => requestJson(UHRI_API_BASE, path, params, UHRI_API_KEY);
 
@@ -182,7 +183,10 @@ const READ_ONLY = { readOnlyHint: true, idempotentHint: true, openWorldHint: fal
 
 // Build a fresh McpServer with both tools registered. A new instance per
 // call keeps the HTTP transport's stateless mode safe (no shared session).
-export function buildServer() {
+// `clientIp`: address of the HTTP client, empty over stdio.
+export function buildServer(clientIp = '') {
+  // UNHRDB paragraph corpus (Treaty Body General Comments / jurisprudence / SP).
+  const apiGet = (path, params) => requestJson(API_BASE, path, params, API_KEY, clientIp);
   const server = new McpServer({ name: 'mcp-unhrdb', version: '0.3.0' });
 
   server.registerTool(
