@@ -87,7 +87,8 @@ Restart Claude Desktop.
   `sudo nginx -t && sudo systemctl reload nginx`. For rotation also update the
   client `env` and restart Desktop. New token: `python3 -c "import secrets;print(secrets.token_hex(24))"`.
 - **Throttle**: change `rate=60r/m` (zone, in conf.d) and/or `burst=20`
-  (location), reload.
+  (location), reload. The public connector route `/unhrdb-mcp-rpc/` has its own
+  zone in `deploy/mcp_post.conf` (`rate=120r/m`, `burst=40`, POST only).
 - **Multiple tokens**: switch the `if` gate to a `map $http_x_api_key …` in
   the conf.d file and add `map_hash_bucket_size 128;` (long token keys
   overflow the default 64-byte bucket).
@@ -97,6 +98,6 @@ Restart Claude Desktop.
 The FastAPI app's own `slowapi` limit (`/api/search` = 120/min) keys on
 `get_remote_address`, which behind nginx is `127.0.0.1` for every request —
 so that app-level limit is effectively a shared global bucket across all
-routes. The nginx `limit_req` zones (ask_api, mcp_api) are the real per-client
+routes. The nginx `limit_req` zones (ask_api, mcp_api, mcp_post) are the real per-client
 throttles. Worth fixing separately by having slowapi trust `X-Forwarded-For`,
 but out of scope for this change.
