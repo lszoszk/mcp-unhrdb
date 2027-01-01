@@ -42,6 +42,19 @@ const op = await client.callTool({ name: 'lookup_by_citation', arguments: { cita
 console.log('\n--- lookup (individual opinion, OP1-18) ---\n' + op.content[0].text.slice(0, 200));
 if (op.isError) throw new Error('opinion paragraph not resolved');
 
+// Regressions (1 Jan 2027): only a document's first symbol resolved.
+for (const [citation, symbol] of [
+  ['CCPR/C/142/D/3156/2018 ¶2.1', 'CCPR/C/142/D/3155/2018 ¶2.1'],  // second symbol of a joint decision
+  ['CRC/C/GC/7', 'CRC/C/GC/7/Rev.1'],
+  ['ICCPR GC34 para 22', 'CCPR/C/GC/34 ¶22'],
+]) {
+  const r = await client.callTool({ name: 'lookup_by_citation', arguments: { citation } });
+  console.log(`\n--- lookup (${citation}) ---\n` + r.content[0].text.slice(0, 200));
+  if (r.isError || !r.content[0].text.startsWith(symbol)) throw new Error(`${citation} not resolved`);
+}
+const shared = await client.callTool({ name: 'lookup_by_citation', arguments: { citation: 'A/47/38' } });
+if (!shared.content[0].text.includes('annotated-cedaw-gr19-violence')) throw new Error('shared symbol does not list its documents');
+
 // --- UHRI recommendations corpus (second dataset) ---
 const f = await client.callTool({ name: 'list_uhri_facets', arguments: { kind: 'all' } });
 console.log('\n--- list_uhri_facets ---\n' + f.content[0].text.slice(0, 500));

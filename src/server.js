@@ -78,10 +78,12 @@ function requestJson(base, path, params = {}, apiKey = '', clientIp = '') {
       stream.on('data', (c) => chunks.push(c));
       stream.on('error', reject);
       stream.on('end', () => {
-        if (res.statusCode < 200 || res.statusCode >= 300) {
-          return reject(new Error(`API ${res.statusCode} for ${url.host}${url.pathname}${url.search}`));
-        }
         const body = Buffer.concat(chunks).toString('utf8');
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          const err = new Error(`API ${res.statusCode} for ${url.host}${url.pathname}${url.search}`);
+          try { err.detail = JSON.parse(body).detail; } catch { /* not JSON */ }
+          return reject(err);
+        }
         try { resolve(JSON.parse(body)); }
         catch (e) { reject(new Error(`Bad JSON from ${url.pathname}: ${e.message}`)); }
       });
@@ -228,7 +230,7 @@ export function buildServer(clientIp = '') {
       title: 'Resolve a UN citation to its paragraph',
       annotations: READ_ONLY,
       description:
-        'Resolve a UN document citation to its verbatim paragraph(s). Accepts a signature with an optional paragraph number, e.g. "CRC/C/GC/25 ¶12", "A/HRC/61/42 para 10", or just "CEDAW/C/GC/30" for document metadata. Matches on the printed paragraph number (¶), not internal index.',
+        'Resolve a UN document citation to its verbatim paragraph(s). Accepts a signature with an optional paragraph number, e.g. "CRC/C/GC/25 ¶12", "A/HRC/61/42 para 10", or just "CEDAW/C/GC/30" for document metadata. Any symbol of a joint decision works, and so do short names of General Comments ("ICCPR GC34", "CEDAW GR19"). Matches on the printed paragraph number (¶), not internal index.',
       inputSchema: {
         citation: z.string().min(1).describe('A UN citation, e.g. "CRC/C/GC/25 ¶12" or "ICCPR GC34 para 22".'),
       },
@@ -242,13 +244,22 @@ export function buildServer(clientIp = '') {
       } catch (e) {
         return {
           isError: true,
-          content: [{ type: 'text', text: `Could not resolve "${signature}" (tried doc_id "${docId}"): ${e.message}` }],
+          content: [{
+            type: 'text',
+            // A symbol shared by several documents: the API names them all.
+            text: String(e.detail).startsWith('Several documents')
+              ? `"${signature}" does not identify one document. ${e.detail}\nLook one up by its id, the part before the brackets.`
+              : `Could not resolve "${signature}" (tried doc_id "${docId}"): ${e.message}`,
+          }],
         };
       }
       const d = doc.document || {};
       const sig = d.signature || signature;
       const meta = [d.committee, d.year].filter(Boolean).join(' · ');
       const title = d.name_short || d.name || '';
+      // Found by another of its symbols: a joint decision, a revision, a corrected symbol.
+      const heldAs = d.doc_id && ![d.doc_id, signatureToDocId(sig)].includes(docId)
+        ? `\nNote: "${signature}" is held here as ${sig}.` : '';
 
       if (!paraNumber) {
         const count = (doc.paragraphs || []).length;
@@ -256,7 +267,7 @@ export function buildServer(clientIp = '') {
         return {
           content: [{
             type: 'text',
-            text: `${sig} — ${title}${meta ? ` (${meta})` : ''}\n${count} paragraph${count === 1 ? '' : 's'}.` +
+            text: `${sig} — ${title}${meta ? ` (${meta})` : ''}\n${count} paragraph${count === 1 ? '' : 's'}.` + heldAs +
               (labels ? `\nLabels: ${labels}` : '') +
               (d.link ? `\nSource: ${d.link}` : '') +
               `\n\n(Add a paragraph number to retrieve text, e.g. "${sig} ¶1".)`,
@@ -279,7 +290,7 @@ export function buildServer(clientIp = '') {
         content: [{
           type: 'text',
           text: `${sig} ¶${para.n}${meta ? ` (${meta})` : ''}` +
-            (para.section ? `\nSection: ${para.section}` : '') +
+            heldAs + (para.section ? `\nSection: ${para.section}` : '') +
             `\n\n${para.text}\n\n[para_id: ${para.para_id}]` +
             (d.link ? `\nSource: ${d.link}` : ''),
         }],
