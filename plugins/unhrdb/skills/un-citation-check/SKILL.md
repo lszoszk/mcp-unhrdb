@@ -16,10 +16,10 @@ Paragraph ranges (`paras 25-26`) are checked paragraph by paragraph. Citations w
 
 ## 2. Find the exact symbol
 
-`lookup_by_citation` needs the UN symbol as the database stores it.
+`lookup_by_citation` takes any UN symbol of the document.
 
 - Formal symbols usually work as written: `CRC/C/GC/25 ¶12`.
-- Informal names do not ("ICCPR GC34", "GR 35"). Search with `search_paragraphs` (`scope: "gc"`, the `committee` code, and a distinctive word from the cited passage) and take the symbol from the hit. Older General Comments are filed under compilation or report symbols, e.g. `HRI/GEN/1/Rev.9 (Vol. I) p. 191` (Human Rights Committee, general comment No. 16), `A/…` report symbols for many CEDAW and CERD General Recommendations.
+- Short names of General Comments work with the body in front ("ICCPR GC34", "CEDAW GR35"); a bare "GR 35" does not. Then search with `search_paragraphs` (`scope: "gc"`, the `committee` code, and a distinctive word from the cited passage) and take the symbol from the hit. Older General Comments are filed under compilation or report symbols, e.g. `HRI/GEN/1/Rev.9 (Vol. I) p. 191` (Human Rights Committee, general comment No. 16), `A/…` report symbols for many CEDAW and CERD General Recommendations.
 - For a decision cited by case name or communication number, search `scope: "jur"` with the author's name or `"488/1992"` and the committee.
 
 ## 3. Retrieve and compare
